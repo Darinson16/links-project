@@ -1,7 +1,5 @@
 package models
 
-import "context"
-
 type Links struct {
 	Base
 	Name       string `json:"name"`
@@ -15,5 +13,4 @@ type LinksOutput interface {
 
 type LinksInput interface {
 	BaseInput[Links]
-	GetById(ctx context.Context, id int32) (*Links, error)
 }
