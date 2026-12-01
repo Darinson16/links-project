@@ -27,7 +27,7 @@ func (r *LinkRepository) GetAll(ctx context.Context) (*[]models.Links, error) {
 	defer rows.Close()
 	for rows.Next() {
 		var link models.Links
-		if err := rows.Scan(&link.Id, &link.Name, &link.CategoryId); err != nil {
+		if err := rows.Scan(&link.Id, &link.Name, &link.LinkUrl, &link.CategoryId); err != nil {
 			return nil, err
 		}
 		links = append(links, link)
