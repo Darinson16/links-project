@@ -29,6 +29,7 @@ func RegisterLinksRoutes(router chi.Router, handler *LinksHandler) {
 }
 
 func (h *LinksHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	linksArray := []models.Link{}
 	links, err := h.service.GetAll(r.Context())
 
 	if err != nil {
@@ -37,7 +38,11 @@ func (h *LinksHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	customjson.WriteSuccessResponse(w, r, http.StatusOK, "Links fetched correctly!", links)
+	if len(*links) > 0 {
+		linksArray = *links
+	}
+
+	customjson.WriteSuccessResponse(w, r, http.StatusOK, "Links fetched correctly!", linksArray)
 }
 
 func (h *LinksHandler) Create(w http.ResponseWriter, r *http.Request) {

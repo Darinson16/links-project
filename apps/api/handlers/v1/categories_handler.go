@@ -29,7 +29,8 @@ func RegisterCategoriesRoutes(router chi.Router, handler *CategoriesHandler) {
 }
 
 func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	category, err := h.service.GetAll(r.Context())
+	categoriesArray := []models.Category{}
+	categories, err := h.service.GetAll(r.Context())
 
 	if err != nil {
 		log.Println(err)
@@ -37,7 +38,11 @@ func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	customjson.WriteSuccessResponse(w, r, http.StatusOK, "Categories fetched correctly!", category)
+	if len(*categories) > 0 {
+		categoriesArray = *categories
+	}
+
+	customjson.WriteSuccessResponse(w, r, http.StatusOK, "Categories fetched correctly!", categoriesArray)
 }
 
 func (h *CategoriesHandler) Create(w http.ResponseWriter, r *http.Request) {
