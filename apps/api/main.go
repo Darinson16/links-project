@@ -5,7 +5,11 @@ import (
 	"net/http"
 	"time"
 
-	customjson "github.com/Darinson16/links_project/apps/api/custom/json"
+	"github.com/Darinson16/links_project/apps/api/config"
+	v1_handlers "github.com/Darinson16/links_project/apps/api/handlers/v1"
+	"github.com/Darinson16/links_project/apps/api/repository"
+	"github.com/Darinson16/links_project/apps/api/route"
+	"github.com/Darinson16/links_project/apps/api/service"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/joho/godotenv"
@@ -22,9 +26,20 @@ func main() {
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer) // recover from crashes
 	router.Use(middleware.Timeout(60 * time.Second))
+	db := config.Connection()
 
-	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		customjson.WriteSuccessResponse(w, r, http.StatusOK, "This is a test api to verify everything is working", "all good!")
+	categoryRepo := repository.NewCategoriesRepository(db)
+	linkRepo := repository.NewLinksRepository(db)
+
+	categoryService := service.NewCategoriesService(categoryRepo)
+	linkService := service.NewLinksService(linkRepo)
+
+	categoryHandler := v1_handlers.NewCategoriesHandler(categoryService)
+	linkHandler := v1_handlers.NewLinksHandler(linkService)
+
+	route.RegisterRoutes(router, &route.ContainerHandlers{
+		CategoriesHandler: categoryHandler,
+		LinksHandler:      linkHandler,
 	})
 
 	http.ListenAndServe(":8080", router)
