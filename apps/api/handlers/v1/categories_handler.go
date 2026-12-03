@@ -1,4 +1,4 @@
-package api
+package v1_handlers
 
 import (
 	"database/sql"
@@ -15,17 +15,17 @@ type CategoriesHandler struct {
 	service models.CategoriesOutput
 }
 
-func NewCategoriesHandler(service models.CategoriesInput) *CategoriesHandler {
+func NewCategoriesHandler(service models.CategoriesOutput) *CategoriesHandler {
 	return &CategoriesHandler{
 		service: service,
 	}
 }
 
-func RegisterCategoriesRoutes(router *chi.Mux, handler *CategoriesHandler) {
+func RegisterCategoriesRoutes(router chi.Router, handler *CategoriesHandler) {
 	router.Get("/categories", handler.GetAll)
 	router.Post("/categories", handler.Create)
-	router.Put("/categories/:id", handler.Update)
-	router.Delete("/categories/:id", handler.Delete)
+	router.Put("/categories/{id}", handler.Update)
+	router.Delete("/categories/{id}", handler.Delete)
 }
 
 func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
@@ -33,7 +33,7 @@ func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was something wrong bringing the categories from the database.", err.Error())
 		return
 	}
 
@@ -42,16 +42,16 @@ func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 
 func (h *CategoriesHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var category models.Categories
-	if err := customjson.Read(r, &category); err != nil {
+	if err := customjson.ReadBodyRequest(r, &category); err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
 	insertedId, err := h.service.Create(r.Context(), &category)
 	if err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was something wrong creating the category. Try again later!", err.Error())
 		return
 	}
 
@@ -63,14 +63,14 @@ func (h *CategoriesHandler) Update(w http.ResponseWriter, r *http.Request) {
 	convertedCategoryId, status, err := utils.ConvertParamsIdToInt(stringCategoryId)
 	if err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), status)
+		customjson.WriteErrorResponse(w, r, status, "There was something wrong converting the id.", err.Error())
 		return
 	}
 
 	var categoryUpdated models.Categories
-	if err := customjson.Read(r, &categoryUpdated); err != nil {
+	if err := customjson.ReadBodyRequest(r, &categoryUpdated); err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
@@ -79,11 +79,11 @@ func (h *CategoriesHandler) Update(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 
 		if err == sql.ErrNoRows {
-			http.Error(w, err.Error(), http.StatusNotFound)
+			customjson.WriteErrorResponse(w, r, http.StatusNotFound, "This category does not exist in the database.", err.Error())
 			return
 		}
 
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was something wrong updating this category. Try later!", err.Error())
 		return
 	}
 
@@ -95,16 +95,16 @@ func (h *CategoriesHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	convertedCategoryId, status, err := utils.ConvertParamsIdToInt(stringCategoryId)
 	if err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), status)
+		customjson.WriteErrorResponse(w, r, status, "There was something wrong converting the id.", err.Error())
 		return
 	}
 
 	err = h.service.Delete(r.Context(), int32(convertedCategoryId))
 	if err != nil {
 		log.Println(err)
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was someting wrong deleting this link. Try again later!", err.Error())
 		return
 	}
 
-	customjson.WriteSuccessResponse(w, r, http.StatusNoContent, "Category deleted successfully!", map[string]int{"id": convertedCategoryId})
+	customjson.WriteSuccessResponse(w, r, http.StatusOK, "Category deleted successfully!", map[string]int{"CategoryId": convertedCategoryId})
 }
