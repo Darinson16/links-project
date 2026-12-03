@@ -14,7 +14,13 @@ func WriteSuccessResponse(w http.ResponseWriter, r *http.Request, status int, me
 
 }
 
-func Read(r *http.Request, data any) error {
+func WriteErrorResponse(w http.ResponseWriter, r *http.Request, status int, message string, err string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(models.SendErrorResponse(r.Context(), status, message, err))
+}
+
+func ReadBodyRequest(r *http.Request, data any) error {
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 
