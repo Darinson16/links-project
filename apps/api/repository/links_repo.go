@@ -11,12 +11,12 @@ type LinkRepository struct {
 	db *sql.DB
 }
 
-func NewLinksRepository(db *sql.DB) models.LinksInput {
+func NewLinksRepository(db *sql.DB) models.LinkInput {
 	return &LinkRepository{db: db}
 }
 
-func (r *LinkRepository) GetAll(ctx context.Context) (*[]models.Links, error) {
-	var links []models.Links
+func (r *LinkRepository) GetAll(ctx context.Context) (*[]models.Link, error) {
+	var links []models.Link
 	query := "SELECT * FROM links"
 	rows, err := r.db.QueryContext(ctx, query)
 
@@ -26,7 +26,7 @@ func (r *LinkRepository) GetAll(ctx context.Context) (*[]models.Links, error) {
 
 	defer rows.Close()
 	for rows.Next() {
-		var link models.Links
+		var link models.Link
 		if err := rows.Scan(&link.Id, &link.Name, &link.LinkUrl, &link.CategoryId); err != nil {
 			return nil, err
 		}
@@ -40,8 +40,8 @@ func (r *LinkRepository) GetAll(ctx context.Context) (*[]models.Links, error) {
 	return &links, nil
 }
 
-func (r *LinkRepository) GetById(ctx context.Context, id int32) (*models.Links, error) {
-	var link models.Links
+func (r *LinkRepository) GetById(ctx context.Context, id int32) (*models.Link, error) {
+	var link models.Link
 
 	query := "SELECT * FROM links WHERE id = ?"
 	row := r.db.QueryRowContext(ctx, query, id)
@@ -59,7 +59,7 @@ func (r *LinkRepository) GetById(ctx context.Context, id int32) (*models.Links, 
 	return &link, nil
 }
 
-func (r *LinkRepository) Create(ctx context.Context, entity *models.Links) (int64, error) {
+func (r *LinkRepository) Create(ctx context.Context, entity *models.Link) (int64, error) {
 	query := "INSERT INTO links(name, link_url, category_id) VALUE (?, ?, ?)"
 	stmt, err := r.db.PrepareContext(ctx, query)
 
@@ -84,7 +84,7 @@ func (r *LinkRepository) Create(ctx context.Context, entity *models.Links) (int6
 	return insertedId, nil
 }
 
-func (r *LinkRepository) Update(ctx context.Context, entity *models.Links, id int32) (*models.Links, error) {
+func (r *LinkRepository) Update(ctx context.Context, entity *models.Link, id int32) (*models.Link, error) {
 	query := "UPDATE links SET name = ?, link_url = ?, category_id = ? WHERE id = ?"
 	stmt, err := r.db.PrepareContext(ctx, query)
 	if err != nil {

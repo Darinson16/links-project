@@ -1,16 +1,22 @@
 package models
 
-type Links struct {
+type Link struct {
 	Base
 	Name       string `json:"name"`
 	LinkUrl    string `json:"linkUrl"`
 	CategoryId int64  `json:"categoryId"`
 }
 
-type LinksOutput interface {
-	BaseOutput[Links]
+type CreateOrUpdateLinkRequest struct {
+	Name       string `json:"name"`
+	LinkUrl    string `json:"linkUrl"`
+	CategoryId int64  `json:"categoryId"`
 }
 
-type LinksInput interface {
-	BaseInput[Links]
+type LinkOutput interface {
+	BaseOutput[Link]
+}
+
+type LinkInput interface {
+	BaseInput[Link]
 }

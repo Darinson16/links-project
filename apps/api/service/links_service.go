@@ -8,18 +8,18 @@ import (
 )
 
 type LinkService struct {
-	repo models.LinksInput
+	repo models.LinkInput
 }
 
-func NewLinksService(repo models.LinksInput) models.LinksOutput {
+func NewLinksService(repo models.LinkInput) models.LinkOutput {
 	return &LinkService{repo: repo}
 }
 
-func (s *LinkService) GetAll(ctx context.Context) (*[]models.Links, error) {
+func (s *LinkService) GetAll(ctx context.Context) (*[]models.Link, error) {
 	return s.repo.GetAll(ctx)
 }
 
-func (s *LinkService) Create(ctx context.Context, link *models.Links) (int64, error) {
+func (s *LinkService) Create(ctx context.Context, link *models.Link) (int64, error) {
 	if link == nil {
 		return 0, fmt.Errorf("Link data cannot be empty.")
 	}
@@ -27,7 +27,7 @@ func (s *LinkService) Create(ctx context.Context, link *models.Links) (int64, er
 	return s.repo.Create(ctx, link)
 }
 
-func (s *LinkService) Update(ctx context.Context, link *models.Links, id int32) (*models.Links, error) {
+func (s *LinkService) Update(ctx context.Context, link *models.Link, id int32) (*models.Link, error) {
 	if id == 0 {
 		return nil, fmt.Errorf("There is not provided Id.")
 	}

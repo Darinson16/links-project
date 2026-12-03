@@ -12,10 +12,10 @@ import (
 )
 
 type LinksHandler struct {
-	service models.LinksOutput
+	service models.LinkOutput
 }
 
-func NewLinksHandler(service models.LinksOutput) *LinksHandler {
+func NewLinksHandler(service models.LinkOutput) *LinksHandler {
 	return &LinksHandler{
 		service: service,
 	}
@@ -41,14 +41,20 @@ func (h *LinksHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *LinksHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var link models.Links
-	if err := customjson.ReadBodyRequest(r, &link); err != nil {
+	var linkRequest models.CreateOrUpdateLinkRequest
+	if err := customjson.ReadBodyRequest(r, &linkRequest); err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
-	insertedId, err := h.service.Create(r.Context(), &link)
+	link := &models.Link{
+		Name:       linkRequest.Name,
+		LinkUrl:    linkRequest.LinkUrl,
+		CategoryId: linkRequest.CategoryId,
+	}
+
+	insertedId, err := h.service.Create(r.Context(), link)
 	if err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was something wrong adding the link. Try again later!", err.Error())
@@ -67,14 +73,20 @@ func (h *LinksHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var linkUpdated models.Links
-	if err := customjson.ReadBodyRequest(r, &linkUpdated); err != nil {
+	var linkUpdatedRequest models.CreateOrUpdateLinkRequest
+	if err := customjson.ReadBodyRequest(r, &linkUpdatedRequest); err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
-	link, err := h.service.Update(r.Context(), &linkUpdated, int32(convertedLinkId))
+	linkUpdated := &models.Link{
+		Name:       linkUpdatedRequest.Name,
+		LinkUrl:    linkUpdatedRequest.LinkUrl,
+		CategoryId: linkUpdatedRequest.CategoryId,
+	}
+
+	link, err := h.service.Update(r.Context(), linkUpdated, int32(convertedLinkId))
 	if err != nil {
 		log.Println(err, linkUpdated, link, convertedLinkId)
 
