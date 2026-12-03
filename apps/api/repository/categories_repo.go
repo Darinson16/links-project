@@ -11,12 +11,12 @@ type CategoriesRepository struct {
 	db *sql.DB
 }
 
-func NewCategoriesRepository(db *sql.DB) models.CategoriesInput {
+func NewCategoriesRepository(db *sql.DB) models.CategoryInput {
 	return &CategoriesRepository{db: db}
 }
 
-func (r *CategoriesRepository) GetAll(ctx context.Context) (*[]models.Categories, error) {
-	var categories []models.Categories
+func (r *CategoriesRepository) GetAll(ctx context.Context) (*[]models.Category, error) {
+	var categories []models.Category
 	query := "SELECT * FROM categories"
 	rows, err := r.db.QueryContext(ctx, query)
 
@@ -26,7 +26,7 @@ func (r *CategoriesRepository) GetAll(ctx context.Context) (*[]models.Categories
 
 	defer rows.Close()
 	for rows.Next() {
-		var category models.Categories
+		var category models.Category
 		if err := rows.Scan(&category.Id, &category.Name); err != nil {
 			return nil, err
 		}
@@ -40,8 +40,8 @@ func (r *CategoriesRepository) GetAll(ctx context.Context) (*[]models.Categories
 	return &categories, nil
 }
 
-func (r *CategoriesRepository) GetById(ctx context.Context, id int32) (*models.Categories, error) {
-	var category models.Categories
+func (r *CategoriesRepository) GetById(ctx context.Context, id int32) (*models.Category, error) {
+	var category models.Category
 
 	query := "SELECT * FROM categories WHERE id = ?"
 	row := r.db.QueryRowContext(ctx, query, id)
@@ -59,7 +59,7 @@ func (r *CategoriesRepository) GetById(ctx context.Context, id int32) (*models.C
 	return &category, nil
 }
 
-func (r *CategoriesRepository) Create(ctx context.Context, category *models.Categories) (int64, error) {
+func (r *CategoriesRepository) Create(ctx context.Context, category *models.Category) (int64, error) {
 	query := "INSERT INTO categories(name) VALUE (?)"
 	stmt, err := r.db.PrepareContext(ctx, query)
 
@@ -81,7 +81,7 @@ func (r *CategoriesRepository) Create(ctx context.Context, category *models.Cate
 	return insertedId, nil
 }
 
-func (r *CategoriesRepository) Update(ctx context.Context, category *models.Categories, id int32) (*models.Categories, error) {
+func (r *CategoriesRepository) Update(ctx context.Context, category *models.Category, id int32) (*models.Category, error) {
 	query := "UPDATE categories SET name = ? WHERE id = ?"
 	stmt, err := r.db.PrepareContext(ctx, query)
 	if err != nil {

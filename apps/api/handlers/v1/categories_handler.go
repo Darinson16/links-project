@@ -12,10 +12,10 @@ import (
 )
 
 type CategoriesHandler struct {
-	service models.CategoriesOutput
+	service models.CategoryOutput
 }
 
-func NewCategoriesHandler(service models.CategoriesOutput) *CategoriesHandler {
+func NewCategoriesHandler(service models.CategoryOutput) *CategoriesHandler {
 	return &CategoriesHandler{
 		service: service,
 	}
@@ -41,14 +41,18 @@ func (h *CategoriesHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *CategoriesHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var category models.Categories
-	if err := customjson.ReadBodyRequest(r, &category); err != nil {
+	var categoryRequest models.CreateOrUpdateCategoryRequest
+	if err := customjson.ReadBodyRequest(r, &categoryRequest); err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
-	insertedId, err := h.service.Create(r.Context(), &category)
+	category := &models.Category{
+		Name: categoryRequest.Name,
+	}
+
+	insertedId, err := h.service.Create(r.Context(), category)
 	if err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusInternalServerError, "There was something wrong creating the category. Try again later!", err.Error())
@@ -67,14 +71,18 @@ func (h *CategoriesHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var categoryUpdated models.Categories
-	if err := customjson.ReadBodyRequest(r, &categoryUpdated); err != nil {
+	var categoryUpdatedRequest models.CreateOrUpdateCategoryRequest
+	if err := customjson.ReadBodyRequest(r, &categoryUpdatedRequest); err != nil {
 		log.Println(err)
 		customjson.WriteErrorResponse(w, r, http.StatusBadRequest, "There was something wrong reading the body", err.Error())
 		return
 	}
 
-	category, err := h.service.Update(r.Context(), &categoryUpdated, int32(convertedCategoryId))
+	categoryUpdated := &models.Category{
+		Name: categoryUpdatedRequest.Name,
+	}
+
+	category, err := h.service.Update(r.Context(), categoryUpdated, int32(convertedCategoryId))
 	if err != nil {
 		log.Println(err)
 

@@ -1,14 +1,18 @@
 package models
 
-type Categories struct {
+type Category struct {
 	Base
 	Name string `json:"name"`
 }
 
-type CategoriesOutput interface {
-	BaseOutput[Categories]
+type CreateOrUpdateCategoryRequest struct {
+	Name string `json:"name"`
 }
 
-type CategoriesInput interface {
-	BaseInput[Categories]
+type CategoryOutput interface {
+	BaseOutput[Category]
+}
+
+type CategoryInput interface {
+	BaseInput[Category]
 }
