@@ -69,7 +69,7 @@ func (r *LinkRepository) Create(ctx context.Context, entity *models.Links) (int6
 
 	defer stmt.Close()
 
-	result, err := stmt.Exec(entity.Name, entity.CategoryId)
+	result, err := stmt.Exec(entity.Name, entity.LinkUrl, entity.CategoryId)
 
 	if err != nil {
 		return 0, err
@@ -92,7 +92,7 @@ func (r *LinkRepository) Update(ctx context.Context, entity *models.Links, id in
 	}
 
 	defer stmt.Close()
-	result, err := stmt.Exec(entity.Name, entity.CategoryId)
+	result, err := stmt.Exec(entity.Name, entity.LinkUrl, entity.CategoryId)
 	if err != nil {
 		return nil, err
 	}
