@@ -89,17 +89,12 @@ func (r *CategoriesRepository) Update(ctx context.Context, category *models.Cate
 	}
 
 	defer stmt.Close()
-	result, err := stmt.Exec(category.Name)
+	_, err = stmt.Exec(category.Name, id)
 	if err != nil {
 		return nil, err
 	}
 
-	insertedId, err := result.LastInsertId()
-	if err != nil {
-		return nil, err
-	}
-
-	category, err = r.GetById(ctx, int32(insertedId))
+	category, err = r.GetById(ctx, id)
 	if err != nil {
 		return nil, err
 	}

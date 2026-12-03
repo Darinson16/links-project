@@ -60,7 +60,7 @@ func (r *LinkRepository) GetById(ctx context.Context, id int32) (*models.Links, 
 }
 
 func (r *LinkRepository) Create(ctx context.Context, entity *models.Links) (int64, error) {
-	query := "INSERT INTO links(name, link_url, categoryId) VALUE (?, ?, ?)"
+	query := "INSERT INTO links(name, link_url, category_id) VALUE (?, ?, ?)"
 	stmt, err := r.db.PrepareContext(ctx, query)
 
 	if err != nil {
@@ -92,17 +92,12 @@ func (r *LinkRepository) Update(ctx context.Context, entity *models.Links, id in
 	}
 
 	defer stmt.Close()
-	result, err := stmt.Exec(entity.Name, entity.LinkUrl, entity.CategoryId)
+	_, err = stmt.Exec(entity.Name, entity.LinkUrl, entity.CategoryId, id)
 	if err != nil {
 		return nil, err
 	}
 
-	insertedId, err := result.LastInsertId()
-	if err != nil {
-		return nil, err
-	}
-
-	link, err := r.GetById(ctx, int32(insertedId))
+	link, err := r.GetById(ctx, id)
 	if err != nil {
 		return nil, err
 	}
