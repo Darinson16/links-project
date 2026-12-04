@@ -12,6 +12,7 @@ import (
 	"github.com/Darinson16/links_project/apps/api/service"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 	"github.com/joho/godotenv"
 )
 
@@ -26,6 +27,12 @@ func main() {
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer) // recover from crashes
 	router.Use(middleware.Timeout(60 * time.Second))
+	router.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{"https://*", "http://*"},
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+	}))
+
 	db := config.Connection()
 
 	categoryRepo := repository.NewCategoriesRepository(db)
