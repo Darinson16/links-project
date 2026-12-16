@@ -13,6 +13,8 @@ const customButtonVariants = cva(
           "bg-white font-semibold text-black shadow-inner shadow-white/10 data-hover:bg-white/90 data-focus:outline-white/40",
         secondary:
           "border border-white/10 bg-transparent text-white/70 data-hover:bg-white/5 data-hover:text-white data-focus:outline-white/25",
+        destructive:
+          "bg-destructive font-semibold text-white shadow-inner shadow-black/10 data-hover:bg-destructive/90 data-focus:outline-destructive/40",
         ghost:
           "bg-transparent text-white/70 data-hover:bg-white/5 data-hover:text-white data-focus:outline-white/25",
       },
@@ -23,7 +25,8 @@ const customButtonVariants = cva(
   },
 );
 
-type CustomButtonProps = ButtonProps & VariantProps<typeof customButtonVariants>;
+type CustomButtonProps = ButtonProps &
+  VariantProps<typeof customButtonVariants>;
 
 function CustomButton({ className, variant, ...props }: CustomButtonProps) {
   return (
