@@ -1,5 +1,6 @@
 import { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
+import toast from "react-hot-toast";
 import { queryKeys } from "@/config/queryKeys";
 import { categoryService } from "@/https/service/categoryService";
 import type {
@@ -22,7 +23,11 @@ export function useUpdateCategory() {
     queryKeys.categories,
     (_key, { arg }) => categoryService.update(arg.id, arg.body),
     {
-      onSuccess: () => void mutate(queryKeys.categories),
+      onSuccess: (data) => {
+        void mutate(queryKeys.categories);
+        toast.success(data.message);
+      },
+      onError: (error) => toast.error(error.message),
     },
   );
 }
