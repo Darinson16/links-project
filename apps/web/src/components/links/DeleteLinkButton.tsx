@@ -1,7 +1,7 @@
 import { TrashIcon } from "lucide-react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useState } from "react";
-import { CustomButton } from "../ui/CustomButton";
+import { CustomButton } from "../CustomButton";
 import { useDeleteLink } from "@/https/hooks/links/useDeleteLink";
 
 export default function DeleteLinkButton({ linkId }: { linkId: number }) {

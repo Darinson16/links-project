@@ -14,7 +14,7 @@ import {
 } from "@headlessui/react";
 import { clsx, cn } from "cn";
 import { useId, useState } from "react";
-import { CustomButton } from "@/components/ui/CustomButton";
+import { CustomButton } from "@/components/CustomButton";
 import type { CreateOrUpdateLinkRequest, Link as LinkType } from "@/types/link";
 import { useCreateLink } from "@/https/hooks/links/useCreateLink";
 import { useUpdateLink } from "@/https/hooks/links/useUpdateLink";
@@ -53,12 +53,11 @@ export default function AddOrUpdateLinkForm({ link }: { link?: LinkType }) {
 
   const onSubmit: SubmitHandler<CreateOrUpdateLinkRequest> = (data) => {
     const body = { ...data, categoryId: Number(data.categoryId) };
-    const options = { onSuccess: close };
 
     if (link) {
-      updateLink({ id: link.id, body }, options);
+      updateLink({ id: link.id, body }, { onSuccess: () => setIsOpen(false) });
     } else {
-      addLink(body, options);
+      addLink(body, { onSuccess: close });
     }
   };
 

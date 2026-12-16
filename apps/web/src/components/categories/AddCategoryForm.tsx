@@ -11,7 +11,7 @@ import {
 } from "@headlessui/react";
 import { clsx } from "cn";
 import { useState } from "react";
-import { CustomButton } from "@/components/ui/CustomButton";
+import { CustomButton } from "@/components/CustomButton";
 import type { CreateOrUpdateCategoryRequest } from "@/types/category";
 import { useCreateCategory } from "@/https/hooks/categories/useCreateCategory";
 
