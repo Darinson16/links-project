@@ -126,7 +126,7 @@ export default function AddLinkForm() {
                                 : "border-transparent",
                             )}
                           >
-                            <option disabled>Select a category</option>
+                            <option value="">Select a category</option>
                             {categories?.data?.map(({ id, name }) => (
                               <option key={id} value={id}>
                                 {name}
