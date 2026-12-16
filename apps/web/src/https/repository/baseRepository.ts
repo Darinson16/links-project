@@ -1,4 +1,4 @@
-import type { Repository } from "@/types/base";
+import type { BaseResponse, Repository } from "@/types/base";
 
 export class BaseRepository<
   TGetAll,
@@ -65,12 +65,21 @@ export class BaseRepository<
 
   private async parseResponse<R>(response: Response): Promise<R> {
     if (!response.ok) {
-      throw new Error(
-        `Request failed with status ${response.status} ${response.statusText}`,
-      );
+      throw new Error(await this.getErrorMessage(response));
     }
 
     return (await response.json()) as R;
+  }
+
+  private async getErrorMessage(response: Response): Promise<string> {
+    const fallback = `Request failed with status ${response.status} ${response.statusText}`;
+
+    try {
+      const payload = (await response.json()) as Partial<BaseResponse<unknown>>;
+      return payload.error?.details ?? payload.message ?? fallback;
+    } catch {
+      return fallback;
+    }
   }
 
   private toError(error: unknown): Error {
