@@ -1,11 +1,17 @@
-import { Meteors } from "./components/ui/meteors";
+import AddLinkForm from "./components/links/AddLinkForm";
+import LinksList from "./components/LinksList";
+import Title from "./components/Title";
 
-function App() {
+export default function App() {
   return (
-    <div className="relative h-screen w-full overflow-hidden outline dark:bg-black">
-      <Meteors />
-    </div>
+    <section className="m-5 flex flex-col items-center">
+      <div className="text-center">
+        <Title className="mb-2">Links 🔗</Title>
+        <div className="flex justify-center p-2">
+          <AddLinkForm />
+        </div>
+      </div>
+      <LinksList />
+    </section>
   );
 }
-
-export default App;
