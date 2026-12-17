@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/Darinson16/links_project/apps/api/config"
@@ -28,13 +29,12 @@ func main() {
 	router.Use(middleware.Recoverer) // recover from crashes
 	router.Use(middleware.Timeout(60 * time.Second))
 	router.Use(cors.Handler(cors.Options{
-		AllowedOrigins: []string{"https://*", "http://*"},
+		AllowedOrigins: []string{os.Getenv("ALLOWED_ORIGINS")},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type"},
 	}))
 
 	db := config.Connection()
-
 	categoryRepo := repository.NewCategoriesRepository(db)
 	linkRepo := repository.NewLinksRepository(db)
 
