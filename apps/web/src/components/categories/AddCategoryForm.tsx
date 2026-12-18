@@ -10,10 +10,13 @@ import {
   Legend,
 } from "@headlessui/react";
 import { clsx } from "cn";
+import { mutate } from "swr";
+import toast from "react-hot-toast";
 import { useState } from "react";
 import { CustomButton } from "@/components/CustomButton";
 import type { CreateOrUpdateCategoryRequest } from "@/types/category";
 import { useCreateCategory } from "@/https/hooks/categories/useCreateCategory";
+import { queryKeys } from "@/config/queryKeys";
 
 export default function AddCategoryForm() {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,7 +41,9 @@ export default function AddCategoryForm() {
 
   const onSubmit: SubmitHandler<CreateOrUpdateCategoryRequest> = (data) => {
     addCategory(data, {
-      onSuccess: () => {
+      onSuccess: (response) => {
+        void mutate(queryKeys.categories);
+        toast.success(response.message);
         close();
       },
     });

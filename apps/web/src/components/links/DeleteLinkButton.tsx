@@ -1,8 +1,11 @@
 import { TrashIcon } from "lucide-react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { mutate } from "swr";
+import toast from "react-hot-toast";
 import { useState } from "react";
 import { CustomButton } from "../CustomButton";
 import { useDeleteLink } from "@/https/hooks/links/useDeleteLink";
+import { queryKeys } from "@/config/queryKeys";
 
 export default function DeleteLinkButton({ linkId }: { linkId: number }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,7 +20,13 @@ export default function DeleteLinkButton({ linkId }: { linkId: number }) {
   }
 
   function handleDelete() {
-    deleteLink(linkId, { onSuccess: close });
+    deleteLink(linkId, {
+      onSuccess: (response) => {
+        void mutate(queryKeys.links);
+        toast.success(response.message);
+        close();
+      },
+    });
   }
 
   return (

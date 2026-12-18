@@ -1,5 +1,7 @@
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
-import { ChevronDownIcon, Link, PencilIcon } from "lucide-react";
+import { ChevronDownIcon, Link, Pen } from "lucide-react";
+import { mutate } from "swr";
+import toast from "react-hot-toast";
 import { useGetAllCategories } from "@/https/hooks/categories/useGetAllCategories";
 import {
   Dialog,
@@ -18,6 +20,7 @@ import { CustomButton } from "@/components/CustomButton";
 import type { CreateOrUpdateLinkRequest, Link as LinkType } from "@/types/link";
 import { useCreateLink } from "@/https/hooks/links/useCreateLink";
 import { useUpdateLink } from "@/https/hooks/links/useUpdateLink";
+import { queryKeys } from "@/config/queryKeys";
 
 export default function AddOrUpdateLinkForm({ link }: { link?: LinkType }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,13 +54,31 @@ export default function AddOrUpdateLinkForm({ link }: { link?: LinkType }) {
     reset();
   }
 
+  function notifySuccess(response: { message: string }) {
+    void mutate(queryKeys.links);
+    toast.success(response.message);
+  }
+
   const onSubmit: SubmitHandler<CreateOrUpdateLinkRequest> = (data) => {
     const body = { ...data, categoryId: Number(data.categoryId) };
 
     if (link) {
-      updateLink({ id: link.id, body }, { onSuccess: () => setIsOpen(false) });
+      updateLink(
+        { id: link.id, body },
+        {
+          onSuccess: (response) => {
+            notifySuccess(response);
+            setIsOpen(false);
+          },
+        },
+      );
     } else {
-      addLink(body, { onSuccess: close });
+      addLink(body, {
+        onSuccess: (response) => {
+          notifySuccess(response);
+          close();
+        },
+      });
     }
   };
 
@@ -69,7 +90,7 @@ export default function AddOrUpdateLinkForm({ link }: { link?: LinkType }) {
         className={cn(isEditing ? "px-0" : "gap-0")}
         aria-label={isEditing ? "Edit link" : undefined}
       >
-        {isEditing ? <PencilIcon height={14} /> : <Link height={16} />}
+        {isEditing ? <Pen height={14} /> : <Link height={16} />}
         {isEditing ? null : "Add Link"}
       </CustomButton>
 
